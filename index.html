@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Pendataan Data Produk</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -14,7 +14,7 @@
     <div class="auth-card">
       <div class="auth-header">
         <h1>Pendataan Data Produk</h1>
-        <p class="subtitle">Masuk atau daftar akun petugas untuk mulai mendata produk.</p>
+        <p class="subtitle">Masuk atau daftar akun user untuk mulai mendata produk.</p>
         <div class="auth-status-wrap">
           <span id="authConnectionBadge" class="status-badge status-local">
             <span class="status-dot"></span>
@@ -28,7 +28,7 @@
           Masuk
         </button>
         <button id="tabRegisterBtn" type="button" class="auth-tab" role="tab" aria-selected="false">
-          Daftar Petugas Baru
+          Daftar User Baru
         </button>
       </div>
 
@@ -77,7 +77,6 @@
             maxlength="80"
             required
           />
-          <span class="field-hint">Nama ini akan muncul di rekap Admin &amp; pemisah CSV.</span>
         </div>
 
         <div class="field">
@@ -166,12 +165,12 @@
         </div>
       </section>
 
-      <!-- KHUSUS ADMIN: PANEL REKAP PETUGAS -->
+      <!-- KHUSUS ADMIN: PANEL REKAP USER -->
       <section id="adminPanelCard" class="card hidden" aria-labelledby="adminPanelHeading">
         <div class="card-header">
           <div>
-            <h2 id="adminPanelHeading">Rekap Petugas &amp; Progress Tim</h2>
-            <p id="adminSummaryStats" class="card-desc">Klik nama petugas untuk melihat produk yang sudah diinput.</p>
+            <h2 id="adminPanelHeading">Rekap User &amp; Progress Tim</h2>
+            <p id="adminSummaryStats" class="card-desc">Klik nama user untuk melihat produk yang sudah diinput.</p>
           </div>
           <div class="target-control">
             <label for="adminTargetInput">Target / orang:</label>
@@ -218,7 +217,7 @@
                 name="jenis_produk"
                 type="text"
                 list="jenisSuggestions"
-                placeholder="Contoh: Makanan, Minuman"
+                placeholder="Contoh: Makanan"
                 maxlength="100"
                 autocomplete="off"
                 required
@@ -251,7 +250,7 @@
                   name="suhu"
                   type="text"
                   inputmode="decimal"
-                  placeholder="Contoh: 27, -18, atau 2-8"
+                  placeholder="Contoh: 27 untuk suhu ruangan"
                   maxlength="20"
                   autocomplete="off"
                   required
@@ -336,7 +335,7 @@
             <thead>
               <tr>
                 <th class="col-id">ID</th>
-                <th id="thPetugas" class="hidden">Petugas</th>
+                <th id="thPetugas" class="hidden">User</th>
                 <th>Nama Produk dan Merek</th>
                 <th>Jenis Produk</th>
                 <th>Pabrik/PT</th>

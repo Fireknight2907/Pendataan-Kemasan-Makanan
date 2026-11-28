@@ -579,7 +579,7 @@
         users.push(newUser);
         writeLocalUsers(users);
         saveLocalSession(newUser.id);
-        showToast(`Akun petugas "${nama}" berhasil dibuat.`, "success");
+        showToast(`Akun user "${nama}" berhasil dibuat.`, "success");
         await enterApp(stripLocalPassword(newUser));
       }
       el.registerForm.reset();
@@ -636,12 +636,12 @@
     const adminMode = isAdmin();
     el.currentUserBadge.textContent = adminMode
       ? `Admin: ${profile.nama}`
-      : `Petugas: ${profile.nama}`;
+      : `User: ${profile.nama}`;
     el.currentUserBadge.className = adminMode ? "user-pill is-admin" : "user-pill";
 
     el.topbarSubtitle.textContent = adminMode
-      ? "Mode Admin — pantau seluruh petugas, kelola data, dan unduh CSV gabungan."
-      : "Mode Petugas — input & kelola data produk milik Anda sendiri.";
+      ? "Mode Admin — pantau seluruh user, kelola data, dan unduh CSV gabungan."
+      : "Mode User — input & kelola data produk milik Anda sendiri.";
 
     // Download CSV, Panel Rekap, Tab Terhapus, Kolom Petugas HANYA untuk Admin!
     el.btnDownloadCsv.classList.toggle("hidden", !adminMode);
@@ -957,7 +957,7 @@
 
   function getProfileName(userId) {
     const found = allProfiles.find((p) => String(p.id) === String(userId));
-    return found ? found.nama : "Petugas";
+    return found ? found.nama : "User";
   }
 
   function renderPetugasProgress() {
@@ -1022,12 +1022,12 @@
       .sort((a, b) => a.nama.localeCompare(b.nama, "id"));
     const adminList = allProfiles.filter((p) => p.role === "admin");
 
-    el.adminSummaryStats.textContent = `Petugas terdaftar: ${petugasList.length} orang · Total produk aktif: ${activeRows.length} · Data terhapus: ${trashRows.length}`;
+    el.adminSummaryStats.textContent = `User terdaftar: ${petugasList.length} orang · Total produk aktif: ${activeRows.length} · Data terhapus: ${trashRows.length}`;
     el.btnViewTrash.textContent = `Data Terhapus (${trashRows.length})`;
 
     el.adminUserCards.innerHTML = "";
 
-    // Kartu 1: Semua Petugas
+    // Kartu 1: Semua User
     const allCard = document.createElement("button");
     allCard.type = "button";
     allCard.className = `user-stat-card ${selectedAdminUserId === "all" ? "active" : ""}`;
@@ -1041,7 +1041,7 @@
     allTop.className = "user-stat-top";
     const allName = document.createElement("span");
     allName.className = "user-stat-name";
-    allName.textContent = "Semua Petugas";
+    allName.textContent = "Semua User";
     const allBadge = document.createElement("span");
     allBadge.className = "user-stat-badge";
     allBadge.textContent = `${activeRows.length} data`;
@@ -1050,7 +1050,7 @@
 
     const allMeta = document.createElement("div");
     allMeta.className = "user-stat-meta";
-    allMeta.textContent = `Gabungan ${petugasList.length} petugas`;
+    allMeta.textContent = `Gabungan ${petugasList.length} user`;
 
     allCard.appendChild(allTop);
     allCard.appendChild(allMeta);
@@ -1408,7 +1408,7 @@
     if (adminMode) {
       const scopeLabel =
         selectedAdminUserId === "all"
-          ? "Semua Petugas"
+          ? "Semua User"
           : getProfileName(selectedAdminUserId);
       el.tableHeading.textContent = isTrashView
         ? `Data Terhapus — ${scopeLabel}`
@@ -1445,12 +1445,14 @@
       // 1. Nomor urut / ID rapi (sesuai tampilan CSV)
       const tdId = document.createElement("td");
       tdId.className = "col-id";
+      tdId.dataset.label = "ID";
       tdId.textContent = String(index + 1);
       tr.appendChild(tdId);
 
-      // 2. Kolom Petugas (khusus Admin)
+      // 2. Kolom User (khusus Admin)
       if (adminMode) {
         const tdOwner = document.createElement("td");
+        tdOwner.dataset.label = "User";
         const tag = document.createElement("span");
         tag.className = "petugas-tag";
         tag.textContent = getProfileName(row.user_id);
@@ -1460,22 +1462,27 @@
 
       // 3. Nama Produk
       const tdNama = document.createElement("td");
+      tdNama.className = "col-nama";
+      tdNama.dataset.label = "Nama Produk";
       tdNama.textContent = row.nama_produk;
       tr.appendChild(tdNama);
 
       // 4. Jenis Produk
       const tdJenis = document.createElement("td");
+      tdJenis.dataset.label = "Jenis Produk";
       tdJenis.textContent = row.jenis_produk;
       tr.appendChild(tdJenis);
 
       // 5. Pabrik/PT
       const tdPabrik = document.createElement("td");
+      tdPabrik.dataset.label = "Pabrik/PT";
       tdPabrik.textContent = row.pabrik_pt;
       tr.appendChild(tdPabrik);
 
       // 6. Suhu (bisa langsung diubah cepat jika bukan di tab Trash)
       const tdSuhu = document.createElement("td");
       tdSuhu.className = "col-suhu";
+      tdSuhu.dataset.label = "Suhu";
       if (!isTrashView && editingSuhuId === Number(row.id)) {
         tdSuhu.appendChild(buildInlineSuhuEditor(row));
       } else {
@@ -1506,31 +1513,42 @@
 
       // 7. Waktu Produksi
       const tdProd = document.createElement("td");
+      tdProd.className = "col-date";
+      tdProd.dataset.label = "Waktu Produksi";
+      const prodWrap = document.createElement("div");
+      prodWrap.className = "date-stack";
       const prodMain = document.createElement("span");
       prodMain.className = "date-main";
       prodMain.textContent = CSV.formatDateDisplay(row.waktu_produksi);
       const prodCsv = document.createElement("span");
       prodCsv.className = "date-csv";
       prodCsv.textContent = CSV.formatDateToDDMMYYYY(row.waktu_produksi);
-      tdProd.appendChild(prodMain);
-      tdProd.appendChild(prodCsv);
+      prodWrap.appendChild(prodMain);
+      prodWrap.appendChild(prodCsv);
+      tdProd.appendChild(prodWrap);
       tr.appendChild(tdProd);
 
       // 8. Waktu Expired
       const tdExp = document.createElement("td");
+      tdExp.className = "col-date";
+      tdExp.dataset.label = "Waktu Expired";
+      const expWrap = document.createElement("div");
+      expWrap.className = "date-stack";
       const expMain = document.createElement("span");
       expMain.className = "date-main";
       expMain.textContent = CSV.formatDateDisplay(row.waktu_expired);
       const expCsv = document.createElement("span");
       expCsv.className = "date-csv";
       expCsv.textContent = CSV.formatDateToDDMMYYYY(row.waktu_expired);
-      tdExp.appendChild(expMain);
-      tdExp.appendChild(expCsv);
+      expWrap.appendChild(expMain);
+      expWrap.appendChild(expCsv);
+      tdExp.appendChild(expWrap);
       tr.appendChild(tdExp);
 
       // 9. Masa Simpan
       const tdDays = document.createElement("td");
       tdDays.className = "col-days";
+      tdDays.dataset.label = "Masa Simpan";
       const days =
         typeof row.masa_simpan_hari === "number"
           ? row.masa_simpan_hari
@@ -1541,6 +1559,7 @@
       // 10. Aksi
       const tdActions = document.createElement("td");
       tdActions.className = "col-actions";
+      tdActions.dataset.label = "Aksi";
       const actionWrap = document.createElement("div");
       actionWrap.className = "row-actions";
 
@@ -1848,7 +1867,7 @@
     try {
       await saveTargetForAllUsers(val);
       renderAdminPanel();
-      showToast(`Target per petugas diubah menjadi ${val} produk.`, "success");
+      showToast(`Target per user diubah menjadi ${val} produk.`, "success");
     } catch (err) {
       console.error("Gagal mengubah target:", err);
       showToast("Gagal menyimpan target: " + (err.message || "Terjadi kesalahan."), "error");

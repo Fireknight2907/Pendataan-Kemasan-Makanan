@@ -1012,41 +1012,300 @@ body {
   }
 }
 
-/* Responsive */
+/* Responsive Tablet & Mobile */
 @media (max-width: 860px) {
   .form-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 720px) {
+  .topbar {
+    position: static;
+  }
+
+  .topbar-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .topbar-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .topbar-actions #btnLogout {
+    margin-left: auto;
+  }
+
+  .topbar-actions #btnDownloadCsv {
+    width: 100%;
+    order: 10;
+  }
+
   .container {
-    padding: 0 14px;
+    padding: 0 12px;
+  }
+
+  .main-content {
+    padding-top: 14px;
+    padding-bottom: 36px;
+    gap: 14px;
   }
 
   .card {
-    padding: 15px;
+    padding: 15px 14px;
+    border-radius: 12px;
+  }
+
+  .card-header {
+    align-items: stretch;
+    margin-bottom: 14px;
   }
 
   .form-grid,
   .modal-grid {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
 
-  .search-input {
+  /* Mencegah auto-zoom di iOS Safari & memperbesar area sentuh */
+  .field input[type="text"],
+  .field input[type="password"],
+  .field input[type="date"],
+  .search-input,
+  .select-input,
+  .target-control input {
+    font-size: 16px;
+    height: 44px;
+  }
+
+  .btn {
+    height: 44px;
+    font-size: 14.5px;
+  }
+
+  .btn-sm {
+    height: 38px;
+    font-size: 13px;
+  }
+
+  .btn-xs {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .form-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .form-actions .btn {
     width: 100%;
+  }
+
+  .target-control,
+  .owner-select-wrap {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .owner-select-wrap .select-input {
+    flex: 1;
+    min-width: 160px;
+  }
+
+  .user-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .user-stat-card {
+    padding: 10px 11px;
   }
 
   .table-controls {
     width: 100%;
   }
 
-  .form-footer {
-    flex-direction: column;
-    align-items: stretch;
+  .search-input {
+    width: 100%;
+    flex: 1;
   }
 
-  .form-actions {
+  .table-controls #btnRefresh {
+    width: 100%;
+  }
+
+  /* Ubah tabel lebar menjadi tampilan kartu vertikal ramah HP (tanpa scroll samping) */
+  .table-wrap {
+    border: none;
+    overflow: visible;
+  }
+
+  .data-table {
+    min-width: 0;
+    display: block;
+  }
+
+  .data-table thead {
+    display: none;
+  }
+
+  .data-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .data-table tbody tr {
+    display: block;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 13px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  }
+
+  .data-table tbody tr:hover {
+    background: #ffffff;
+  }
+
+  .data-table tbody tr.row-trashed {
+    background: #fff7f7;
+  }
+
+  .data-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px dashed #e6ecf5;
+    width: auto;
+    min-width: 0;
+    text-align: right;
+    word-break: break-word;
+  }
+
+  .data-table tbody td::before {
+    content: attr(data-label);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .data-table tbody td.col-id {
+    font-size: 13px;
+    color: var(--primary);
+    border-bottom: 1px solid var(--border);
+    padding-top: 2px;
+    padding-bottom: 8px;
+  }
+
+  .data-table tbody td.col-nama {
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .data-table tbody td.col-date .date-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .data-table tbody td.col-suhu {
+    flex-wrap: wrap;
+  }
+
+  .suhu-edit-btn {
+    padding: 5px 11px;
+    font-size: 12.5px;
+  }
+
+  .suhu-inline-form {
+    flex-wrap: wrap;
     justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .suhu-inline-input {
+    width: 96px;
+    height: 36px;
+    font-size: 16px;
+  }
+
+  .data-table tbody td.col-actions {
+    border-bottom: none;
+    padding-top: 10px;
+    padding-bottom: 2px;
+    justify-content: stretch;
+  }
+
+  .data-table tbody td.col-actions::before {
+    display: none;
+  }
+
+  .row-actions {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .row-actions .btn {
+    flex: 1;
+  }
+
+  /* Modal & Toast ramah HP */
+  .auth-screen {
+    padding: 16px 12px;
+    align-items: flex-start;
+    padding-top: 28px;
+  }
+
+  .auth-card {
+    padding: 20px 16px;
+  }
+
+  .modal-backdrop {
+    padding: 10px;
+    align-items: flex-end;
+  }
+
+  .modal-card {
+    padding: 16px;
+    border-radius: 14px;
+    max-height: 90dvh;
+  }
+
+  .modal-footer {
+    flex-direction: column-reverse;
+  }
+
+  .modal-footer .btn {
+    width: 100%;
+  }
+
+  .toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    max-width: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .user-cards-grid {
+    grid-template-columns: 1fr;
   }
 }
