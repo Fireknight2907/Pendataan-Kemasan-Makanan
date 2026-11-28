@@ -25,11 +25,11 @@
   };
   const CSV = window.ProdukCSV;
 
-  // Kunci penyimpanan Mode Preview Lokal
-  const LOCAL_USERS_KEY = "pendataan_local_users_v2";
-  const LOCAL_ROWS_KEY = "pendataan_local_rows_v2";
-  const LOCAL_NEXT_ID_KEY = "pendataan_local_next_id_v2";
-  const LOCAL_SESSION_KEY = "pendataan_local_session_v2";
+  // Kunci penyimpanan lokal (fallback jika Supabase belum diisi)
+  const LOCAL_USERS_KEY = "pendataan_local_users_v3";
+  const LOCAL_ROWS_KEY = "pendataan_local_rows_v3";
+  const LOCAL_NEXT_ID_KEY = "pendataan_local_next_id_v3";
+  const LOCAL_SESSION_KEY = "pendataan_local_session_v3";
 
   const SELECT_PRODUCT_COLUMNS =
     "id, user_id, nama_produk, jenis_produk, pabrik_pt, suhu, waktu_produksi, waktu_expired, masa_simpan_hari, deleted_at, created_at";
@@ -215,14 +215,14 @@
   }
 
   /* =========================================================
-     PENYIMPANAN MODE PREVIEW LOKAL (TANPA DATABASE)
+     PENYIMPANAN LOKAL (FALLBACK TANPA DATABASE)
      ========================================================= */
 
   function seedLocalDemoIfNeeded() {
     try {
       if (localStorage.getItem(LOCAL_USERS_KEY) === null) {
         const defaultTarget = CONFIG.DEFAULT_TARGET_PER_USER || 100;
-        const demoUsers = [
+        const defaultUsers = [
           {
             id: "local-admin",
             nama: "Admin",
@@ -230,74 +230,15 @@
             password: "admin",
             role: "admin",
             target_produk: defaultTarget,
-            created_at: "2026-01-01T00:00:00.000Z",
-          },
-          {
-            id: "local-andi",
-            nama: "Andi",
-            username_slug: "andi",
-            password: "123456",
-            role: "petugas",
-            target_produk: defaultTarget,
-            created_at: "2026-01-02T08:00:00.000Z",
-          },
-          {
-            id: "local-budi",
-            nama: "Budi",
-            username_slug: "budi",
-            password: "123456",
-            role: "petugas",
-            target_produk: defaultTarget,
-            created_at: "2026-01-02T08:05:00.000Z",
+            created_at: new Date().toISOString(),
           },
         ];
-        localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(demoUsers));
+        localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(defaultUsers));
       }
 
       if (localStorage.getItem(LOCAL_ROWS_KEY) === null) {
-        const demoRows = [
-          {
-            id: 1,
-            user_id: "local-andi",
-            nama_produk: "Beng beng",
-            jenis_produk: "Makanan",
-            pabrik_pt: "PT asdw",
-            suhu: "27",
-            waktu_produksi: "2025-02-12",
-            waktu_expired: "2026-12-12",
-            masa_simpan_hari: 668,
-            deleted_at: null,
-            created_at: "2026-01-02T08:10:00.000Z",
-          },
-          {
-            id: 2,
-            user_id: "local-andi",
-            nama_produk: "Chitato Sapi Panggang",
-            jenis_produk: "Makanan",
-            pabrik_pt: "PT Indofood",
-            suhu: "25",
-            waktu_produksi: "2025-03-01",
-            waktu_expired: "2026-03-01",
-            masa_simpan_hari: 365,
-            deleted_at: null,
-            created_at: "2026-01-02T08:12:00.000Z",
-          },
-          {
-            id: 3,
-            user_id: "local-budi",
-            nama_produk: "Teh Botol Sosro",
-            jenis_produk: "Minuman",
-            pabrik_pt: "PT Sinar Sosro",
-            suhu: "4",
-            waktu_produksi: "2025-04-10",
-            waktu_expired: "2025-10-10",
-            masa_simpan_hari: 183,
-            deleted_at: null,
-            created_at: "2026-01-02T08:15:00.000Z",
-          },
-        ];
-        localStorage.setItem(LOCAL_ROWS_KEY, JSON.stringify(demoRows));
-        localStorage.setItem(LOCAL_NEXT_ID_KEY, "4");
+        localStorage.setItem(LOCAL_ROWS_KEY, JSON.stringify([]));
+        localStorage.setItem(LOCAL_NEXT_ID_KEY, "1");
       }
     } catch (_) {
       // Abaikan jika browser membatasi localStorage
