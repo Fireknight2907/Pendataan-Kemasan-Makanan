@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pendataan Data Produk</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- =========================================================
+       LAYAR LOGIN / DAFTAR PETUGAS (MUNCUL SAAT BELUM MASUK)
+       ========================================================= -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h1>Pendataan Data Produk</h1>
+        <p class="subtitle">Masuk atau daftar akun petugas untuk mulai mendata produk.</p>
+        <div class="auth-status-wrap">
+          <span id="authConnectionBadge" class="status-badge status-local">
+            <span class="status-dot"></span>
+            <span id="authConnectionText">Memeriksa koneksi...</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tabLoginBtn" type="button" class="auth-tab active" role="tab" aria-selected="true">
+          Masuk
+        </button>
+        <button id="tabRegisterBtn" type="button" class="auth-tab" role="tab" aria-selected="false">
+          Daftar Petugas Baru
+        </button>
+      </div>
+
+      <!-- TAB 1: LOGIN -->
+      <form id="loginForm" class="auth-form" novalidate>
+        <div class="field">
+          <label for="loginNama">Nama <span class="req">*</span></label>
+          <input
+            id="loginNama"
+            type="text"
+            placeholder="Masukkan nama Anda"
+            autocomplete="username"
+            maxlength="80"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="loginPassword">Password <span class="req">*</span></label>
+          <input
+            id="loginPassword"
+            type="password"
+            placeholder="Masukkan password"
+            autocomplete="current-password"
+            maxlength="100"
+            required
+          />
+        </div>
+
+        <div id="loginError" class="auth-error hidden" role="alert"></div>
+
+        <button id="btnLoginSubmit" type="submit" class="btn btn-primary btn-block">
+          Masuk
+        </button>
+      </form>
+
+      <!-- TAB 2: DAFTAR PETUGAS BARU -->
+      <form id="registerForm" class="auth-form hidden" novalidate>
+        <div class="field">
+          <label for="regNama">Nama Lengkap / Panggilan <span class="req">*</span></label>
+          <input
+            id="regNama"
+            type="text"
+            placeholder="Contoh: Citra"
+            autocomplete="name"
+            maxlength="80"
+            required
+          />
+          <span class="field-hint">Nama ini akan muncul di rekap Admin &amp; pemisah CSV.</span>
+        </div>
+
+        <div class="field">
+          <label for="regPassword">Password <span class="req">*</span></label>
+          <input
+            id="regPassword"
+            type="password"
+            placeholder="Buat password"
+            autocomplete="new-password"
+            maxlength="100"
+            required
+          />
+          <span id="regPasswordHint" class="field-hint">Minimal 6 karakter.</span>
+        </div>
+
+        <div class="field">
+          <label for="regPasswordConfirm">Ulangi Password <span class="req">*</span></label>
+          <input
+            id="regPasswordConfirm"
+            type="password"
+            placeholder="Ketik ulang password"
+            autocomplete="new-password"
+            maxlength="100"
+            required
+          />
+        </div>
+
+        <div id="registerError" class="auth-error hidden" role="alert"></div>
+
+        <button id="btnRegisterSubmit" type="submit" class="btn btn-primary btn-block">
+          Daftar &amp; Masuk
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APLIKASI UTAMA (MUNCUL SETELAH LOGIN)
+       ========================================================= -->
+  <div id="appScreen" class="hidden">
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <h1>Pendataan Data Produk</h1>
+          <p id="topbarSubtitle" class="subtitle">Input data produk dengan mudah dan rapi.</p>
+        </div>
+        <div class="topbar-actions">
+          <span id="connectionBadge" class="status-badge status-local" title="Status koneksi database">
+            <span class="status-dot"></span>
+            <span id="connectionText">Memeriksa koneksi...</span>
+          </span>
+          <span id="currentUserBadge" class="user-pill">User</span>
+          <!-- KHUSUS ADMIN: TOMBOL DOWNLOAD CSV GABUNGAN -->
+          <button id="btnDownloadCsv" type="button" class="btn btn-success hidden">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Download CSV (Semua User)
+          </button>
+          <button id="btnLogout" type="button" class="btn btn-secondary btn-sm">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- KHUSUS PETUGAS: PROGRESS PRIBADI -->
+      <section id="petugasProgressCard" class="card progress-card hidden" aria-label="Progress pendataan Anda">
+        <div class="progress-top">
+          <div>
+            <h2 class="progress-title">Progress Pendataan Anda</h2>
+            <p id="petugasProgressNote" class="card-desc">
+              Data Anda bersifat pribadi — hanya Anda dan Admin yang dapat melihatnya.
+            </p>
+          </div>
+          <div class="progress-numbers">
+            <span id="petugasProgressText" class="progress-count">0 / 100 produk</span>
+            <span id="petugasProgressPercent" class="count-pill">0%</span>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div id="petugasProgressBarFill" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </section>
+
+      <!-- KHUSUS ADMIN: PANEL REKAP PETUGAS -->
+      <section id="adminPanelCard" class="card hidden" aria-labelledby="adminPanelHeading">
+        <div class="card-header">
+          <div>
+            <h2 id="adminPanelHeading">Rekap Petugas &amp; Progress Tim</h2>
+            <p id="adminSummaryStats" class="card-desc">Klik nama petugas untuk melihat produk yang sudah diinput.</p>
+          </div>
+          <div class="target-control">
+            <label for="adminTargetInput">Target / orang:</label>
+            <input id="adminTargetInput" type="number" min="1" max="100000" value="100" />
+            <button id="btnSaveTarget" type="button" class="btn btn-secondary btn-sm">Simpan Target</button>
+          </div>
+        </div>
+        <div id="adminUserCards" class="user-cards-grid"></div>
+      </section>
+
+      <!-- KARTU FORM INPUT PRODUK -->
+      <section class="card" aria-labelledby="formHeading">
+        <div class="card-header">
+          <div>
+            <h2 id="formHeading">Tambah Data Produk</h2>
+            <p class="card-desc">Semua kolom bertanda <span class="req">*</span> wajib diisi.</p>
+          </div>
+          <div id="adminOwnerField" class="owner-select-wrap hidden">
+            <label for="inputOwnerUserId">Input atas nama:</label>
+            <select id="inputOwnerUserId" class="select-input"></select>
+          </div>
+        </div>
+
+        <form id="productForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="inputNama">Nama Produk dan Merek <span class="req">*</span></label>
+              <input
+                id="inputNama"
+                name="nama_produk"
+                type="text"
+                placeholder="Contoh: Beng beng"
+                maxlength="150"
+                autocomplete="off"
+                required
+              />
+              <span id="errNama" class="field-error" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="inputJenis">Jenis Produk <span class="req">*</span></label>
+              <input
+                id="inputJenis"
+                name="jenis_produk"
+                type="text"
+                list="jenisSuggestions"
+                placeholder="Contoh: Makanan, Minuman"
+                maxlength="100"
+                autocomplete="off"
+                required
+              />
+              <datalist id="jenisSuggestions"></datalist>
+              <span id="errJenis" class="field-error" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="inputPabrik">Pabrik / PT <span class="req">*</span></label>
+              <input
+                id="inputPabrik"
+                name="pabrik_pt"
+                type="text"
+                list="pabrikSuggestions"
+                placeholder="Contoh: PT Mayora Indah"
+                maxlength="150"
+                autocomplete="off"
+                required
+              />
+              <datalist id="pabrikSuggestions"></datalist>
+              <span id="errPabrik" class="field-error" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="inputSuhu">Suhu (°C) <span class="req">*</span></label>
+              <div class="input-with-unit">
+                <input
+                  id="inputSuhu"
+                  name="suhu"
+                  type="text"
+                  inputmode="decimal"
+                  placeholder="Contoh: 27, -18, atau 2-8"
+                  maxlength="20"
+                  autocomplete="off"
+                  required
+                />
+                <span class="unit-tag">°C</span>
+              </div>
+              <span class="field-hint">Bisa diganti lagi langsung di tabel kapan saja.</span>
+              <span id="errSuhu" class="field-error" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="inputProduksi">Waktu Produksi <span class="req">*</span></label>
+              <input
+                id="inputProduksi"
+                name="waktu_produksi"
+                type="date"
+                min="1950-01-01"
+                max="2100-12-31"
+                required
+              />
+              <span id="produksiPreview" class="field-hint">Format di CSV: DDMMYYYY</span>
+              <span id="errProduksi" class="field-error" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="inputExpired">Waktu Expired <span class="req">*</span></label>
+              <input
+                id="inputExpired"
+                name="waktu_expired"
+                type="date"
+                min="1950-01-01"
+                max="2100-12-31"
+                required
+              />
+              <span id="expiredPreview" class="field-hint">Harus sama atau setelah Waktu Produksi</span>
+              <span id="errExpired" class="field-error" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <div id="shelfLifePreview" class="shelf-preview shelf-neutral" aria-live="polite">
+              Pilih Waktu Produksi &amp; Waktu Expired untuk melihat masa simpan otomatis.
+            </div>
+            <div class="form-actions">
+              <button id="btnResetForm" type="button" class="btn btn-secondary">Reset</button>
+              <button id="btnSubmitForm" type="submit" class="btn btn-primary">+ Simpan Data</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- KARTU TABEL DAFTAR PRODUK -->
+      <section class="card" aria-labelledby="tableHeading">
+        <div class="card-header table-header">
+          <div class="table-title-group">
+            <h2 id="tableHeading">Daftar Data Produk</h2>
+            <span id="totalCount" class="count-pill">0 data</span>
+            <!-- KHUSUS ADMIN: TAB DATA AKTIF VS DATA TERHAPUS -->
+            <div id="adminViewTabs" class="mini-tabs hidden">
+              <button id="btnViewActive" type="button" class="mini-tab active">Data Aktif</button>
+              <button id="btnViewTrash" type="button" class="mini-tab">Data Terhapus (0)</button>
+            </div>
+          </div>
+          <div class="table-controls">
+            <input
+              id="searchInput"
+              type="search"
+              class="search-input"
+              placeholder="Cari nama, jenis, pabrik, suhu..."
+              aria-label="Cari data produk"
+            />
+            <button id="btnRefresh" type="button" class="btn btn-secondary btn-sm" title="Muat ulang data terbaru">
+              Muat Ulang
+            </button>
+          </div>
+        </div>
+
+        <div id="tableLoading" class="table-state hidden">Memuat data produk...</div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="col-id">ID</th>
+                <th id="thPetugas" class="hidden">Petugas</th>
+                <th>Nama Produk dan Merek</th>
+                <th>Jenis Produk</th>
+                <th>Pabrik/PT</th>
+                <th class="col-suhu">Suhu (°C)</th>
+                <th>Waktu Produksi</th>
+                <th>Waktu Expired</th>
+                <th class="col-days">Masa Simpan</th>
+                <th class="col-actions">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="tableEmpty" class="table-state hidden">
+          Belum ada data produk. Silakan tambahkan data melalui form di atas.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL EDIT LENGKAP -->
+  <div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="editModalTitle">Edit Data Produk <span id="editModalIdLabel" class="count-pill"></span></h3>
+        <button id="btnCloseEdit" type="button" class="icon-btn" aria-label="Tutup modal">&times;</button>
+      </div>
+      <form id="editForm" novalidate>
+        <input id="editId" type="hidden" />
+        <div class="modal-grid">
+          <div class="field">
+            <label for="editNama">Nama Produk dan Merek <span class="req">*</span></label>
+            <input id="editNama" type="text" maxlength="150" required />
+            <span id="editErrNama" class="field-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="editJenis">Jenis Produk <span class="req">*</span></label>
+            <input id="editJenis" type="text" list="jenisSuggestions" maxlength="100" required />
+            <span id="editErrJenis" class="field-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="editPabrik">Pabrik / PT <span class="req">*</span></label>
+            <input id="editPabrik" type="text" list="pabrikSuggestions" maxlength="150" required />
+            <span id="editErrPabrik" class="field-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="editSuhu">Suhu (°C) <span class="req">*</span></label>
+            <div class="input-with-unit">
+              <input id="editSuhu" type="text" inputmode="decimal" maxlength="20" required />
+              <span class="unit-tag">°C</span>
+            </div>
+            <span id="editErrSuhu" class="field-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="editProduksi">Waktu Produksi <span class="req">*</span></label>
+            <input id="editProduksi" type="date" min="1950-01-01" max="2100-12-31" required />
+            <span id="editErrProduksi" class="field-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="editExpired">Waktu Expired <span class="req">*</span></label>
+            <input id="editExpired" type="date" min="1950-01-01" max="2100-12-31" required />
+            <span id="editErrExpired" class="field-error"></span>
+          </div>
+        </div>
+
+        <div id="editShelfLifePreview" class="shelf-preview shelf-neutral modal-preview"></div>
+
+        <div class="modal-footer">
+          <button id="btnCancelEdit" type="button" class="btn btn-secondary">Batal</button>
+          <button id="btnSaveEdit" type="submit" class="btn btn-primary">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3 id="confirmTitle">Konfirmasi</h3>
+      </div>
+      <p id="confirmMessage" class="confirm-text"></p>
+      <div class="modal-footer">
+        <button id="btnCancelConfirm" type="button" class="btn btn-secondary">Batal</button>
+        <button id="btnAcceptConfirm" type="button" class="btn btn-danger">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFIKASI -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Supabase JS v2 (UMD) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="csv.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
