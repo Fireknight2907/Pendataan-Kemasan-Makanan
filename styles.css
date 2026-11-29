@@ -511,6 +511,24 @@ body {
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
 }
 
+.suhu-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.suhu-input-row .input-with-unit {
+  flex: 1;
+}
+
+.minus-toggle-btn {
+  width: 40px;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
 .input-with-unit {
   position: relative;
   display: flex;

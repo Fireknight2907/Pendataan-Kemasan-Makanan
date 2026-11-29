@@ -244,20 +244,28 @@
 
             <div class="field">
               <label for="inputSuhu">Suhu (°C) <span class="req">*</span></label>
-              <div class="input-with-unit">
-                <input
-                  id="inputSuhu"
-                  name="suhu"
-                  type="text"
-                  inputmode="decimal"
-                  placeholder="Contoh: 27 untuk suhu ruangan"
-                  maxlength="20"
-                  autocomplete="off"
-                  required
-                />
-                <span class="unit-tag">°C</span>
+              <div class="suhu-input-row">
+                <button
+                  id="btnToggleMinusAdd"
+                  type="button"
+                  class="btn btn-secondary minus-toggle-btn"
+                  title="Tambah atau hapus tanda minus (-)"
+                  aria-label="Tambah atau hapus tanda minus"
+                >&plusmn;</button>
+                <div class="input-with-unit">
+                  <input
+                    id="inputSuhu"
+                    name="suhu"
+                    type="text"
+                    placeholder="Contoh: 27 untuk suhu ruangan"
+                    maxlength="20"
+                    autocomplete="off"
+                    required
+                  />
+                  <span class="unit-tag">°C</span>
+                </div>
               </div>
-              <span class="field-hint">Bisa diganti lagi langsung di tabel kapan saja.</span>
+              <span class="field-hint">Bisa ketik minus (misal -18) atau tekan tombol &plusmn;.</span>
               <span id="errSuhu" class="field-error" aria-live="polite"></span>
             </div>
 
@@ -387,9 +395,18 @@
 
           <div class="field">
             <label for="editSuhu">Suhu (°C) <span class="req">*</span></label>
-            <div class="input-with-unit">
-              <input id="editSuhu" type="text" inputmode="decimal" maxlength="20" required />
-              <span class="unit-tag">°C</span>
+            <div class="suhu-input-row">
+              <button
+                id="btnToggleMinusEdit"
+                type="button"
+                class="btn btn-secondary minus-toggle-btn"
+                title="Tambah atau hapus tanda minus (-)"
+                aria-label="Tambah atau hapus tanda minus"
+              >&plusmn;</button>
+              <div class="input-with-unit">
+                <input id="editSuhu" type="text" maxlength="20" required />
+                <span class="unit-tag">°C</span>
+              </div>
             </div>
             <span id="editErrSuhu" class="field-error"></span>
           </div>

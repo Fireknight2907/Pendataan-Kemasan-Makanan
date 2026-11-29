@@ -151,7 +151,12 @@
       return { valid: false, error: "Suhu wajib diisi." };
     }
 
-    const normalizedInput = cleaned.replace(/,/g, ".");
+    // Normalisasi tanda minus Unicode (−, –, —) ke '-', koma desimal ke '.', serta spasi setelah minus
+    const normalizedInput = cleaned
+      .replace(/[\u2212\u2012\u2013\u2014\uFE63\uFF0D]/g, "-")
+      .replace(/,/g, ".")
+      .replace(/^\+\s*/, "")
+      .replace(/^-\s+(\d)/, "-$1");
 
     const singleMatch = /^(-?\d+(?:\.\d+)?)$/.exec(normalizedInput);
     if (singleMatch) {

@@ -105,6 +105,7 @@
     inputJenis: document.getElementById("inputJenis"),
     inputPabrik: document.getElementById("inputPabrik"),
     inputSuhu: document.getElementById("inputSuhu"),
+    btnToggleMinusAdd: document.getElementById("btnToggleMinusAdd"),
     inputProduksi: document.getElementById("inputProduksi"),
     inputExpired: document.getElementById("inputExpired"),
     jenisSuggestions: document.getElementById("jenisSuggestions"),
@@ -143,6 +144,7 @@
     editJenis: document.getElementById("editJenis"),
     editPabrik: document.getElementById("editPabrik"),
     editSuhu: document.getElementById("editSuhu"),
+    btnToggleMinusEdit: document.getElementById("btnToggleMinusEdit"),
     editProduksi: document.getElementById("editProduksi"),
     editExpired: document.getElementById("editExpired"),
     editErrNama: document.getElementById("editErrNama"),
@@ -1611,17 +1613,43 @@
     }
   }
 
+  function toggleMinusOnInput(inputEl) {
+    if (!inputEl) return;
+    const raw = inputEl.value.trim().replace(/^[\u2212\u2012\u2013\u2014\uFE63\uFF0D]/, "-");
+    if (!raw) {
+      inputEl.value = "-";
+    } else if (raw.startsWith("-")) {
+      inputEl.value = raw.slice(1);
+    } else {
+      inputEl.value = "-" + raw.replace(/^\+/, "");
+    }
+    inputEl.focus();
+    const len = inputEl.value.length;
+    try {
+      inputEl.setSelectionRange(len, len);
+    } catch (_) {
+      // Abaikan jika browser tidak mendukung setSelectionRange
+    }
+  }
+
   function buildInlineSuhuEditor(row) {
     const form = document.createElement("form");
     form.className = "suhu-inline-form";
 
+    const btnMinus = document.createElement("button");
+    btnMinus.type = "button";
+    btnMinus.className = "btn btn-secondary btn-xs";
+    btnMinus.textContent = "±";
+    btnMinus.title = "Tambah atau hapus tanda minus (-)";
+
     const input = document.createElement("input");
     input.type = "text";
-    input.inputMode = "decimal";
     input.className = "suhu-inline-input";
     input.value = row.suhu;
     input.maxLength = 20;
     input.setAttribute("aria-label", `Suhu baru untuk ${row.nama_produk}`);
+
+    btnMinus.addEventListener("click", () => toggleMinusOnInput(input));
 
     const btnSave = document.createElement("button");
     btnSave.type = "submit";
@@ -1671,6 +1699,7 @@
       }
     });
 
+    form.appendChild(btnMinus);
     form.appendChild(input);
     form.appendChild(btnSave);
     form.appendChild(btnCancel);
@@ -1908,6 +1937,8 @@
     });
 
     // Form Tambah Produk
+    el.btnToggleMinusAdd.addEventListener("click", () => toggleMinusOnInput(el.inputSuhu));
+    el.btnToggleMinusEdit.addEventListener("click", () => toggleMinusOnInput(el.editSuhu));
     el.productForm.addEventListener("submit", handleAddSubmit);
     el.btnResetForm.addEventListener("click", () => {
       el.productForm.reset();
