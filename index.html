@@ -270,16 +270,25 @@
             </div>
 
             <div class="field">
-              <label for="inputProduksi">Waktu Produksi <span class="req">*</span></label>
+              <div class="field-label-row">
+                <label for="inputProduksi">Waktu Produksi <span class="req">*</span></label>
+                <button
+                  id="btnNoProduksiAdd"
+                  type="button"
+                  class="zero-toggle-btn"
+                  aria-pressed="false"
+                  title="Klik jika kemasan tidak memiliki tanggal produksi (otomatis diisi 0)"
+                >Tidak ada (0)</button>
+              </div>
               <input
                 id="inputProduksi"
                 name="waktu_produksi"
                 type="date"
-                min="1950-01-01"
+                min="1950-01-02"
                 max="2100-12-31"
                 required
               />
-              <span id="produksiPreview" class="field-hint">Format di CSV: DDMMYYYY</span>
+              <span id="produksiPreview" class="field-hint">Format di CSV: DDMMYYYY (atau klik "Tidak ada (0)")</span>
               <span id="errProduksi" class="field-error" aria-live="polite"></span>
             </div>
 
@@ -412,8 +421,17 @@
           </div>
 
           <div class="field">
-            <label for="editProduksi">Waktu Produksi <span class="req">*</span></label>
-            <input id="editProduksi" type="date" min="1950-01-01" max="2100-12-31" required />
+            <div class="field-label-row">
+              <label for="editProduksi">Waktu Produksi <span class="req">*</span></label>
+              <button
+                id="btnNoProduksiEdit"
+                type="button"
+                class="zero-toggle-btn"
+                aria-pressed="false"
+                title="Klik jika kemasan tidak memiliki tanggal produksi (otomatis diisi 0)"
+              >Tidak ada (0)</button>
+            </div>
+            <input id="editProduksi" type="date" min="1950-01-02" max="2100-12-31" required />
             <span id="editErrProduksi" class="field-error"></span>
           </div>
 

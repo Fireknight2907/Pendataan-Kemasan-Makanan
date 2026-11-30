@@ -23,6 +23,14 @@
   const MAX_YEAR = 2100;
   const MIN_TEMP = -100;
   const MAX_TEMP = 200;
+  // Nilai penanda khusus di kolom DATE Supabase saat produk tidak memiliki tanggal produksi (tampil & ekspor CSV sebagai "0")
+  const NO_PROD_DATE_SENTINEL = "1950-01-01";
+
+  function isNoProductionDate(value) {
+    if (value === null || value === undefined) return false;
+    const trimmed = String(value).trim();
+    return trimmed === "0" || trimmed === NO_PROD_DATE_SENTINEL;
+  }
 
   const CSV_HEADERS = [
     "ID",
@@ -99,8 +107,10 @@
 
   /**
    * Mengubah YYYY-MM-DD -> DDMMYYYY (format asli di Data Produk.csv).
+   * Jika produk tidak punya tanggal produksi (sentinel / "0"), mengembalikan "0".
    */
   function formatDateToDDMMYYYY(isoStr) {
+    if (isNoProductionDate(isoStr)) return "0";
     const parsed = parseISODate(isoStr);
     if (!parsed) return "";
     return `${pad2(parsed.day)}${pad2(parsed.month)}${parsed.year}`;
@@ -108,8 +118,10 @@
 
   /**
    * Mengubah YYYY-MM-DD -> DD/MM/YYYY agar mudah dibaca di tabel web.
+   * Jika tidak ada tanggal produksi, mengembalikan "0".
    */
   function formatDateDisplay(isoStr) {
+    if (isNoProductionDate(isoStr)) return "0";
     const parsed = parseISODate(isoStr);
     if (!parsed) return "-";
     return `${pad2(parsed.day)}/${pad2(parsed.month)}/${parsed.year}`;
@@ -118,11 +130,14 @@
   /**
    * Menghitung selisih hari (Waktu Expired - Waktu Produksi) menggunakan UTC
    * sehingga 100% sama dengan (date2 - date1).days di register.py.
+   * Jika tidak ada tanggal produksi ("0"), mengembalikan 0.
    */
   function calculateShelfLifeDays(prodIso, expIso) {
-    const prod = parseISODate(prodIso);
     const exp = parseISODate(expIso);
-    if (!prod || !exp) return null;
+    if (!exp) return null;
+    if (isNoProductionDate(prodIso)) return 0;
+    const prod = parseISODate(prodIso);
+    if (!prod) return null;
     return Math.round((exp.utcMs - prod.utcMs) / 86400000);
   }
 
@@ -241,22 +256,30 @@
       errors.suhu = tempCheck.error;
     }
 
-    const parsedProd = parseISODate(waktu_produksi);
-    if (!waktu_produksi) {
-      errors.waktu_produksi = "Waktu Produksi wajib dipilih.";
-    } else if (!parsedProd) {
-      errors.waktu_produksi = `Tanggal Produksi tidak valid (tahun harus ${MIN_YEAR}–${MAX_YEAR}).`;
+    const noProductionDate =
+      Boolean(input.no_production_date) || isNoProductionDate(waktu_produksi);
+
+    const parsedProd = noProductionDate ? null : parseISODate(waktu_produksi);
+    if (!noProductionDate) {
+      if (!waktu_produksi) {
+        errors.waktu_produksi =
+          'Waktu Produksi wajib dipilih (atau klik tombol "Tidak ada (0)").';
+      } else if (!parsedProd) {
+        errors.waktu_produksi = `Tanggal Produksi tidak valid (tahun harus ${MIN_YEAR}–${MAX_YEAR}).`;
+      }
     }
 
     const parsedExp = parseISODate(waktu_expired);
     if (!waktu_expired) {
       errors.waktu_expired = "Waktu Expired wajib dipilih.";
-    } else if (!parsedExp) {
+    } else if (!parsedExp || parsedExp.iso === NO_PROD_DATE_SENTINEL) {
       errors.waktu_expired = `Tanggal Expired tidak valid (tahun harus ${MIN_YEAR}–${MAX_YEAR}).`;
     }
 
     let days = null;
-    if (parsedProd && parsedExp) {
+    if (noProductionDate && parsedExp && parsedExp.iso !== NO_PROD_DATE_SENTINEL) {
+      days = 0;
+    } else if (parsedProd && parsedExp) {
       days = Math.round((parsedExp.utcMs - parsedProd.utcMs) / 86400000);
       if (days < 0) {
         errors.waktu_expired =
@@ -280,7 +303,9 @@
             jenis_produk,
             pabrik_pt,
             suhu: tempCheck.normalized,
-            waktu_produksi: parsedProd.iso,
+            waktu_produksi: noProductionDate
+              ? NO_PROD_DATE_SENTINEL
+              : parsedProd.iso,
             waktu_expired: parsedExp.iso,
           }
         : null,
@@ -299,11 +324,13 @@
   }
 
   function formatProductRowToCsvLine(row, sequenceId) {
-    const wp = formatDateToDDMMYYYY(row.waktu_produksi);
+    const noProd = isNoProductionDate(row.waktu_produksi);
+    const wp = noProd ? "0" : formatDateToDDMMYYYY(row.waktu_produksi);
     const we = formatDateToDDMMYYYY(row.waktu_expired);
-    const computedDays =
-      typeof row.masa_simpan_hari === "number" &&
-      Number.isFinite(row.masa_simpan_hari)
+    const computedDays = noProd
+      ? 0
+      : typeof row.masa_simpan_hari === "number" &&
+          Number.isFinite(row.masa_simpan_hari)
         ? row.masa_simpan_hari
         : calculateShelfLifeDays(row.waktu_produksi, row.waktu_expired);
 
@@ -441,6 +468,8 @@
     MAX_YEAR,
     MIN_TEMP,
     MAX_TEMP,
+    NO_PROD_DATE_SENTINEL,
+    isNoProductionDate,
     normalizeUsernameSlug,
     nameToAuthEmail,
     parseISODate,

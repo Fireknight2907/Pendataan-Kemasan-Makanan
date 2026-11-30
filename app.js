@@ -50,6 +50,8 @@
   let selectedAdminUserId = "all"; // "all" atau user_id tertentu
   let adminViewMode = "active"; // "active" atau "trash"
   let editingSuhuId = null;
+  let noProduksiAdd = false;
+  let noProduksiEdit = false;
   let isSubmitting = false;
   let confirmResolver = null;
 
@@ -106,6 +108,7 @@
     inputPabrik: document.getElementById("inputPabrik"),
     inputSuhu: document.getElementById("inputSuhu"),
     btnToggleMinusAdd: document.getElementById("btnToggleMinusAdd"),
+    btnNoProduksiAdd: document.getElementById("btnNoProduksiAdd"),
     inputProduksi: document.getElementById("inputProduksi"),
     inputExpired: document.getElementById("inputExpired"),
     jenisSuggestions: document.getElementById("jenisSuggestions"),
@@ -145,6 +148,7 @@
     editPabrik: document.getElementById("editPabrik"),
     editSuhu: document.getElementById("editSuhu"),
     btnToggleMinusEdit: document.getElementById("btnToggleMinusEdit"),
+    btnNoProduksiEdit: document.getElementById("btnNoProduksiEdit"),
     editProduksi: document.getElementById("editProduksi"),
     editExpired: document.getElementById("editExpired"),
     editErrNama: document.getElementById("editErrNama"),
@@ -614,6 +618,7 @@
 
     el.productForm.reset();
     clearFieldErrors("add");
+    setNoProduksiMode("add", false);
     el.searchInput.value = "";
     showAuthScreen();
     showToast("Anda telah keluar.", "");
@@ -1177,20 +1182,73 @@
     if (firstInvalid) firstInvalid.focus();
   }
 
-  function renderShelfLifePreview(prodVal, expVal, targetEl, prodHintEl, expHintEl) {
-    const parsedProd = CSV.parseISODate(prodVal);
+  function setNoProduksiMode(prefix, enabled) {
+    const isEdit = prefix === "edit";
+    const active = Boolean(enabled);
+    const inputEl = isEdit ? el.editProduksi : el.inputProduksi;
+    const btnEl = isEdit ? el.btnNoProduksiEdit : el.btnNoProduksiAdd;
+    const errEl = isEdit ? el.editErrProduksi : el.errProduksi;
+
+    if (isEdit) {
+      noProduksiEdit = active;
+    } else {
+      noProduksiAdd = active;
+    }
+
+    inputEl.disabled = active;
+    inputEl.required = !active;
+    if (active) {
+      inputEl.value = "";
+      inputEl.classList.remove("input-invalid");
+      errEl.textContent = "";
+    }
+
+    btnEl.classList.toggle("active", active);
+    btnEl.setAttribute("aria-pressed", String(active));
+    btnEl.textContent = active ? "✓ Tidak ada (0)" : "Tidak ada (0)";
+
+    if (isEdit) {
+      updateEditPreview();
+    } else {
+      updateMainPreview();
+    }
+  }
+
+  function renderShelfLifePreview(prodVal, expVal, targetEl, prodHintEl, expHintEl, isNoProd) {
+    const parsedProd = isNoProd ? null : CSV.parseISODate(prodVal);
     const parsedExp = CSV.parseISODate(expVal);
 
     if (prodHintEl) {
-      prodHintEl.textContent = parsedProd
-        ? `Format di CSV: ${CSV.formatDateToDDMMYYYY(prodVal)}`
-        : "Format di CSV: DDMMYYYY";
+      prodHintEl.textContent = isNoProd
+        ? "Waktu Produksi otomatis diisi: 0 (klik tombol lagi untuk isi tanggal)"
+        : parsedProd
+          ? `Format di CSV: ${CSV.formatDateToDDMMYYYY(prodVal)}`
+          : 'Format di CSV: DDMMYYYY (atau klik "Tidak ada (0)")';
     }
 
     if (expHintEl) {
       expHintEl.textContent = parsedExp
         ? `Format di CSV: ${CSV.formatDateToDDMMYYYY(expVal)}`
-        : "Harus sama atau setelah Waktu Produksi";
+        : isNoProd
+          ? "Wajib diisi"
+          : "Harus sama atau setelah Waktu Produksi";
+    }
+
+    if (isNoProd) {
+      if (!expVal) {
+        targetEl.className = "shelf-preview shelf-neutral";
+        targetEl.textContent =
+          "Waktu Produksi: 0 (tidak diisi). Pilih Waktu Expired untuk melanjutkan.";
+        return;
+      }
+      if (!parsedExp || parsedExp.iso === CSV.NO_PROD_DATE_SENTINEL) {
+        targetEl.className = "shelf-preview shelf-error";
+        targetEl.textContent = `Format Tanggal Expired belum valid (gunakan tahun ${CSV.MIN_YEAR}–${CSV.MAX_YEAR}).`;
+        return;
+      }
+      targetEl.className = "shelf-preview shelf-ok";
+      targetEl.textContent = `Waktu Produksi: 0 · Expired: ${CSV.formatDateToDDMMYYYY(expVal)} · Masa simpan: 0`;
+      return;
     }
 
     if (!prodVal && !expVal) {
@@ -1227,28 +1285,32 @@
   }
 
   function updateMainPreview() {
-    el.inputExpired.min = CSV.parseISODate(el.inputProduksi.value)
-      ? el.inputProduksi.value
-      : `${CSV.MIN_YEAR}-01-01`;
+    el.inputExpired.min =
+      !noProduksiAdd && CSV.parseISODate(el.inputProduksi.value)
+        ? el.inputProduksi.value
+        : "1950-01-02";
     renderShelfLifePreview(
       el.inputProduksi.value,
       el.inputExpired.value,
       el.shelfLifePreview,
       el.produksiPreview,
-      el.expiredPreview
+      el.expiredPreview,
+      noProduksiAdd
     );
   }
 
   function updateEditPreview() {
-    el.editExpired.min = CSV.parseISODate(el.editProduksi.value)
-      ? el.editProduksi.value
-      : `${CSV.MIN_YEAR}-01-01`;
+    el.editExpired.min =
+      !noProduksiEdit && CSV.parseISODate(el.editProduksi.value)
+        ? el.editProduksi.value
+        : "1950-01-02";
     renderShelfLifePreview(
       el.editProduksi.value,
       el.editExpired.value,
       el.editShelfLifePreview,
       null,
-      null
+      null,
+      noProduksiEdit
     );
   }
 
@@ -1276,11 +1338,12 @@
       jenis_produk: el.inputJenis.value,
       pabrik_pt: el.inputPabrik.value,
       suhu: el.inputSuhu.value,
-      waktu_produksi: el.inputProduksi.value,
+      waktu_produksi: noProduksiAdd ? "0" : el.inputProduksi.value,
       waktu_expired: el.inputExpired.value,
+      no_production_date: noProduksiAdd,
     });
 
-    if (el.inputProduksi.validity && el.inputProduksi.validity.badInput) {
+    if (!noProduksiAdd && el.inputProduksi.validity && el.inputProduksi.validity.badInput) {
       result.valid = false;
       result.errors.waktu_produksi =
         "Tanggal Produksi tidak valid di kalender. Periksa kembali hari, bulan, dan tahunnya.";
@@ -1316,7 +1379,7 @@
       const saved = await insertProduct(result.cleaned, ownerId);
       el.productForm.reset();
       clearFieldErrors("add");
-      updateMainPreview();
+      setNoProduksiMode("add", false);
       if (isAdmin()) {
         renderAdminPanel();
       } else {
@@ -1514,6 +1577,7 @@
       tr.appendChild(tdSuhu);
 
       // 7. Waktu Produksi
+      const noProdRow = CSV.isNoProductionDate(row.waktu_produksi);
       const tdProd = document.createElement("td");
       tdProd.className = "col-date";
       tdProd.dataset.label = "Waktu Produksi";
@@ -1521,10 +1585,12 @@
       prodWrap.className = "date-stack";
       const prodMain = document.createElement("span");
       prodMain.className = "date-main";
-      prodMain.textContent = CSV.formatDateDisplay(row.waktu_produksi);
+      prodMain.textContent = noProdRow ? "0" : CSV.formatDateDisplay(row.waktu_produksi);
       const prodCsv = document.createElement("span");
       prodCsv.className = "date-csv";
-      prodCsv.textContent = CSV.formatDateToDDMMYYYY(row.waktu_produksi);
+      prodCsv.textContent = noProdRow
+        ? "Tidak ada"
+        : CSV.formatDateToDDMMYYYY(row.waktu_produksi);
       prodWrap.appendChild(prodMain);
       prodWrap.appendChild(prodCsv);
       tdProd.appendChild(prodWrap);
@@ -1551,11 +1617,15 @@
       const tdDays = document.createElement("td");
       tdDays.className = "col-days";
       tdDays.dataset.label = "Masa Simpan";
-      const days =
-        typeof row.masa_simpan_hari === "number"
-          ? row.masa_simpan_hari
-          : CSV.calculateShelfLifeDays(row.waktu_produksi, row.waktu_expired);
-      tdDays.textContent = days !== null ? `${days} hari` : "-";
+      if (noProdRow) {
+        tdDays.textContent = "0";
+      } else {
+        const days =
+          typeof row.masa_simpan_hari === "number"
+            ? row.masa_simpan_hari
+            : CSV.calculateShelfLifeDays(row.waktu_produksi, row.waktu_expired);
+        tdDays.textContent = days !== null ? `${days} hari` : "-";
+      }
       tr.appendChild(tdDays);
 
       // 10. Aksi
@@ -1721,9 +1791,14 @@
     el.editJenis.value = row.jenis_produk;
     el.editPabrik.value = row.pabrik_pt;
     el.editSuhu.value = row.suhu;
-    el.editProduksi.value = row.waktu_produksi;
     el.editExpired.value = row.waktu_expired;
-    updateEditPreview();
+    if (CSV.isNoProductionDate(row.waktu_produksi)) {
+      el.editProduksi.value = "";
+      setNoProduksiMode("edit", true);
+    } else {
+      el.editProduksi.value = row.waktu_produksi;
+      setNoProduksiMode("edit", false);
+    }
     el.editModal.classList.remove("hidden");
     el.editSuhu.focus();
   }
@@ -1742,11 +1817,12 @@
       jenis_produk: el.editJenis.value,
       pabrik_pt: el.editPabrik.value,
       suhu: el.editSuhu.value,
-      waktu_produksi: el.editProduksi.value,
+      waktu_produksi: noProduksiEdit ? "0" : el.editProduksi.value,
       waktu_expired: el.editExpired.value,
+      no_production_date: noProduksiEdit,
     });
 
-    if (el.editProduksi.validity && el.editProduksi.validity.badInput) {
+    if (!noProduksiEdit && el.editProduksi.validity && el.editProduksi.validity.badInput) {
       result.valid = false;
       result.errors.waktu_produksi =
         "Tanggal Produksi tidak valid di kalender. Periksa kembali hari, bulan, dan tahunnya.";
@@ -1939,11 +2015,17 @@
     // Form Tambah Produk
     el.btnToggleMinusAdd.addEventListener("click", () => toggleMinusOnInput(el.inputSuhu));
     el.btnToggleMinusEdit.addEventListener("click", () => toggleMinusOnInput(el.editSuhu));
+    el.btnNoProduksiAdd.addEventListener("click", () =>
+      setNoProduksiMode("add", !noProduksiAdd)
+    );
+    el.btnNoProduksiEdit.addEventListener("click", () =>
+      setNoProduksiMode("edit", !noProduksiEdit)
+    );
     el.productForm.addEventListener("submit", handleAddSubmit);
     el.btnResetForm.addEventListener("click", () => {
       el.productForm.reset();
       clearFieldErrors("add");
-      updateMainPreview();
+      setNoProduksiMode("add", false);
       el.inputNama.focus();
     });
 
